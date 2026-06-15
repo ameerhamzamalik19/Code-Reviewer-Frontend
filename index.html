@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Review Chat</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Code Review Agent</h1>
+        <p>Paste a GitHub PR link and get automated review feedback.</p>
+      </div>
+      <div class="sidebar-note">
+        <h2>How it works</h2>
+        <ul>
+          <li>Enter the GitHub pull request URL</li>
+          <li>Send it to your review agent</li>
+          <li>Read the analysis and suggested issues</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="chat-container">
+      <section class="topbar">
+        <div>
+          <h2>Chat with your review agent</h2>
+          <p>Responsive UI for PR analysis and issue detection.</p>
+        </div>
+      </section>
+
+      <section class="chat-panel" id="chatPanel">
+        <div class="message system">
+          <div class="message-content">
+            <strong>Welcome!</strong>
+            <p>Enter a GitHub pull request URL below and click Send to analyze the changes.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="composer">
+        <form id="prForm" class="form-row">
+          <label for="prUrl" class="sr-only">GitHub PR URL</label>
+          <input
+            id="prUrl"
+            type="url"
+            placeholder="https://github.com/org/repo/pull/123"
+            required
+            aria-label="GitHub PR URL"
+          />
+          <button type="submit" class="btn primary">Send</button>
+        </form>
+        <div class="info-row">
+          <span id="statusText">Endpoint is dummy: update the URL in <code>app.js</code>.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
