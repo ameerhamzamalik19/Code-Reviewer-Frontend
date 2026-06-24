@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PR Review & Repo Chat</title>
+
+    <!-- Font & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ─── RESET & BASE ─── */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1677ff;
+            --primary-light: #eaf2ff;
+            --primary-border: #bfd6ff;
+            --primary-dashed: #9fc5ff;
+            --bg: #f6f7fb;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --success: #16a34a;
+            --success-bg: #ecfdf3;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 999px;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.2s ease;
+            --header-height: 72px;
+            --footer-height: 80px;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b0b5bd;
+        }
+
+        /* ─── APP SHELL ─── */
+        .app {
+            display: grid;
+            grid-template-rows: var(--header-height) 1fr var(--footer-height);
+            height: 100vh;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        /* ─── HEADER ─── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            height: var(--header-height);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .header-title {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-badge {
+            background: #f3f4f6;
+            padding: 8px 20px;
+            border-radius: var(--radius-full);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            flex-shrink: 0;
+            background: #2d4b8c;
+        }
+
+        /* ─── MAIN GRID ─── */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 380px;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        /* ─── LEFT PANEL — HISTORY ─── */
+        .left-panel {
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 20px 16px 20px;
+            flex-shrink: 0;
+        }
+
+        .panel-header-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .panel-header-title .icon {
+            font-size: 18px;
+        }
+
+        .btn-new {
+            background: var(--primary);
+            color: white;
+            height: 48px;
+            padding: 0 24px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+
+        .btn-new:hover {
+            background: #1366e0;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 16px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .history-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: #d1d5db;
+        }
+
+        .history-card.selected {
+            background: #eef4ff;
+            border-color: var(--primary-border);
+        }
+
+        .history-card-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .history-card-title .pr-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: var(--radius-full);
+            letter-spacing: 0.01em;
+        }
+
+        .history-card-meta {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .history-card-meta .repo {
+            color: var(--text-muted);
+        }
+
+        .clear-history-wrap {
+            padding: 12px 20px 20px 20px;
+            flex-shrink: 0;
+            border-top: 1px solid var(--border);
+            background: var(--white);
+        }
+
+        .btn-clear {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-clear:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: var(--text-primary);
+        }
+
+        /* ─── CENTER PANEL ─── */
+        .center-panel {
+            padding: 40px 48px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--bg);
+            height: 100%;
+        }
+
+        .center-panel .step-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            align-self: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .center-panel .step-label .highlight {
+            color: var(--primary);
+        }
+
+        .submit-card {
+            max-width: 700px;
+            width: 100%;
+            height: 420px;
+            background: var(--white);
+            border: 2px dashed var(--primary-dashed);
+            border-radius: var(--radius-xl);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 48px;
+            transition: var(--transition);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .submit-card .github-logo {
+            font-size: 52px;
+            margin-bottom: 18px;
+            color: #1b1f24;
+        }
+
+        .submit-card h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+
+        .submit-card .sub {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .url-input-wrap {
+            width: 100%;
+            max-width: 560px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .url-input-wrap input {
+            width: 100%;
+            height: 64px;
+            border-radius: var(--radius-full);
+            border: 1px solid #d1d5db;
+            background: var(--white);
+            padding: 0 72px 0 24px;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .url-input-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+        }
+
+        .url-input-wrap input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-submit-url {
+            position: absolute;
+            right: 6px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-submit-url:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(22, 119, 255, 0.35);
+            background: #1366e0;
+        }
+
+        .btn-submit-url:active {
+            transform: scale(0.96);
+        }
+
+        .btn-submit-url svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .examples-section {
+            margin-top: 32px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .examples-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            letter-spacing: 0.02em;
+        }
+
+        .examples-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chip {
+            background: #f3f4f6;
+            border-radius: var(--radius-full);
+            padding: 10px 18px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .chip:hover {
+            background: #e5e7eb;
+            color: var(--text-primary);
+            border-color: #d1d5db;
+            transform: translateY(-1px);
+        }
+
+        .note-bottom {
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            align-self: flex-start;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .note-bottom .lock-icon {
+            font-size: 14px;
+        }
+
+        /* ─── REVIEW RESULTS (shown after submission) ─── */
+        .review-results {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            flex-direction: column;
+            gap: 24px;
+            padding-bottom: 20px;
+        }
+
+        .review-results.visible {
+            display: flex;
+        }
+
+        .submit-card.loading {
+            border-style: solid;
+            border-color: var(--border);
+            height: auto;
+            min-height: 200px;
+            padding: 40px 48px;
+            gap: 16px;
+        }
+
+        .submit-card.loading .loader-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .submit-card.loading .loader-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            padding: 6px 0;
+        }
+
+        .submit-card.loading .loader-step .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        .submit-card.loading .loader-step.done .spinner {
+            border-color: var(--success);
+            border-top-color: var(--success);
+            animation: none;
+            background: var(--success);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+        }
+
+        .submit-card.loading .loader-step.done .spinner::after {
+            content: "✓";
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .submit-card.loading .loader-step.active {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .submit-card.loading .loader-step.active .spinner {
+            border-top-color: var(--primary);
+        }
+
+        /* ─── RIGHT PANEL ─── */
+        .right-panel {
+            background: var(--white);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .right-panel .panel-header {
+            padding: 20px 20px 14px 20px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .right-panel .panel-header .label-with-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .right-panel .panel-header .badge-status {
+            background: var(--success-bg);
+            color: var(--success);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: var(--radius-full);
+            letter-spacing: 0.01em;
+        }
+
+        .right-panel .panel-header .badge-status.inactive {
+            background: #f3f4f6;
+            color: var(--text-muted);
+        }
+
+        .chat-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px 12px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .agent-intro {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .agent-intro .icon-big {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .agent-intro h4 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .agent-intro p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .review-summary {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item .num {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .summary-item .label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .summary-item .num.green {
+            color: var(--success);
+        }
+        .summary-item .num.red {
+            color: var(--danger);
+        }
+        .summary-item .num.blue {
+            color: var(--blue);
+        }
+        .summary-item .num.orange {
+            color: var(--warning);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .tab {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px 2px 10px 2px;
+            border-bottom: 2.5px solid transparent;
+            transition: var(--transition);
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+            font-family: inherit;
+            position: relative;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab .count {
+            background: #f3f4f6;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 1px 10px;
+            border-radius: var(--radius-full);
+            margin-left: 4px;
+        }
+
+        .tab.active .count {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .issue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 4px;
+        }
+
+        .issue-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            transition: var(--transition);
+        }
+
+        .issue-card:hover {
+            box-shadow: var(--shadow-sm);
+        }
+
+        .issue-card .top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .issue-card .severity {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 14px;
+            border-radius: var(--radius-full);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .severity.high {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+        .severity.medium {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+        .severity.low {
+            background: #eff6ff;
+            color: var(--blue);
+        }
+
+        .issue-card .title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .issue-card .file {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-family: 'Inter', monospace;
+            background: #f9fafb;
+            padding: 2px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 4px 0 6px 0;
+        }
+
+        .issue-card .desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .issue-card .code-snip {
+            background: #f9fafb;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-family: 'Inter', monospace;
+            font-size: 13px;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--primary);
+            margin: 6px 0 10px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .btn-view {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-view:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            color: var(--text-primary);
+        }
+
+        /* ─── CHAT INPUT (footer) ─── */
+        .footer-inputs {
+            grid-column: 1 / -1;
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            height: var(--footer-height);
+            flex-shrink: 0;
+        }
+
+        .footer-inputs .chat-input-wrap {
+            flex: 1;
+            max-width: 760px;
+            position: relative;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .footer-inputs .chat-input-wrap input {
+            width: 100%;
+            height: 56px;
+            border-radius: var(--radius-full);
+            border: 1px solid #d1d5db;
+            background: var(--white);
+            padding: 0 64px 0 24px;
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-primary);
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .footer-inputs .chat-input-wrap input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.10);
+        }
+
+        .footer-inputs .chat-input-wrap input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn-send-chat {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-send-chat:hover {
+            background: #1366e0;
+            transform: translateY(-50%) scale(1.03);
+            box-shadow: 0 4px 14px rgba(22, 119, 255, 0.30);
+        }
+
+        .btn-send-chat:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: translateY(-50%);
+            box-shadow: none;
+        }
+
+        .btn-send-chat svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .footer-inputs .footer-status {
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-inputs .footer-status .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+        }
+
+        .footer-inputs .footer-status .dot.inactive {
+            background: var(--text-muted);
+        }
+
+        /* ─── CHAT MESSAGES ─── */
+        .chat-message {
+            padding: 14px 18px;
+            border-radius: var(--radius-lg);
+            max-width: 92%;
+            animation: fadeUp 0.25s ease;
+        }
+
+        .chat-message.user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.agent {
+            background: #f3f4f6;
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message .msg-meta {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .chat-message.user .msg-meta {
+            text-align: right;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 280px 1fr 340px;
+            }
+            .center-panel {
+                padding: 28px 32px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr auto;
+                overflow-y: auto;
+            }
+
+            .left-panel {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                max-height: 260px;
+            }
+
+            .right-panel {
+                border-left: none;
+                border-top: 1px solid var(--border);
+                max-height: 400px;
+            }
+
+            .center-panel {
+                padding: 24px 20px;
+            }
+
+            .submit-card {
+                height: auto;
+                min-height: 300px;
+                padding: 32px 24px;
+            }
+
+            .footer-inputs {
+                flex-wrap: wrap;
+                padding: 12px 16px;
+                height: auto;
+                gap: 10px;
+            }
+
+            .footer-inputs .chat-input-wrap {
+                max-width: 100%;
+            }
+
+            .header-title {
+                font-size: 24px;
+            }
+
+            .header {
+                padding: 0 16px;
+            }
+
+            .review-summary {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 4px;
+                padding: 14px 12px;
+            }
+
+            .summary-item .num {
+                font-size: 17px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header-title {
+                font-size: 18px;
+            }
+            .status-badge {
+                font-size: 11px;
+                padding: 4px 12px;
+            }
+            .header {
+                padding: 0 12px;
+                height: 60px;
+            }
+            .app {
+                grid-template-rows: 60px 1fr auto;
+            }
+            :root {
+                --header-height: 60px;
+            }
+            .center-panel {
+                padding: 16px;
+            }
+            .submit-card h2 {
+                font-size: 18px;
+            }
+            .url-input-wrap input {
+                height: 54px;
+                font-size: 14px;
+                padding: 0 64px 0 18px;
+            }
+            .btn-submit-url {
+                width: 42px;
+                height: 42px;
+                right: 4px;
+            }
+            .examples-chips {
+                flex-wrap: wrap;
+            }
+            .chip {
+                font-size: 12px;
+                padding: 6px 14px;
+            }
+            .review-summary {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .footer-inputs .chat-input-wrap input {
+                height: 48px;
+                font-size: 14px;
+                padding: 0 56px 0 18px;
+            }
+            .btn-send-chat {
+                width: 38px;
+                height: 38px;
+            }
+            .right-panel .panel-header {
+                padding: 14px 16px;
+            }
+            .chat-scroll {
+                padding: 12px 14px;
+            }
+            .left-panel .panel-header {
+                padding: 14px 16px 10px 16px;
+            }
+            .history-list {
+                padding: 0 12px 12px 12px;
+            }
+            .history-card {
+                padding: 14px 16px;
+            }
+            .btn-new {
+                height: 40px;
+                padding: 0 18px;
+                font-size: 13px;
+            }
+            .panel-header-title {
+                font-size: 14px;
+            }
+            .clear-history-wrap {
+                padding: 10px 16px 14px 16px;
+            }
+        }
+
+        /* ─── UTILITY ─── */
+        .hidden {
+            display: none !important;
+        }
+
+        .flex-1 {
+            flex: 1;
+        }
+
+        .gap-2 {
+            gap: 8px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Skeleton loading for cards */
+        .skeleton {
+            background: #f0f1f3;
+            border-radius: 6px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* smooth tab underline transition */
+        .tab {
+            position: relative;
+        }
+
+        .tab::after {
+            content: '';
+            position: absolute;
+            bottom: -2.5px;
+            left: 0;
+            width: 0;
+            height: 2.5px;
+            background: var(--primary);
+            transition: width 0.25s ease;
+        }
+
+        .tab.active::after {
+            width: 100%;
+        }
+
+        .tab.active {
+            border-bottom-color: transparent;
+        }
+
+        /* small tweaks */
+        .right-panel .panel-header .label-with-badge .panel-header-title {
+            font-size: 15px;
+        }
+
+        .agent-intro .icon-big {
+            font-size: 28px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- ═══ HEADER ═══ -->
+        <header class="header">
+            <div class="header-left">
+                <span class="header-icon">🤖</span>
+                <span class="header-title">PR Review &amp; Repo Chat</span>
+            </div>
+            <div class="header-right">
+                <span class="status-badge">
+                    <span class="dot"></span>
+                    PR review completed.
+                </span>
+                <div class="avatar">JD</div>
+            </div>
+        </header>
+
+        <!-- ═══ MAIN GRID ═══ -->
+        <div class="main-grid">
+
+            <!-- ─── LEFT PANEL ─── -->
+            <aside class="left-panel">
+                <div class="panel-header">
+                    <span class="panel-header-title">
+                        <span class="icon">📋</span> History
+                    </span>
+                    <button class="btn-new" id="btnNewHistory">+ New</button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- Cards injected by JS -->
+                </div>
+                <div class="clear-history-wrap">
+                    <button class="btn-clear" id="btnClearHistory">Clear History</button>
+                </div>
+            </aside>
+
+            <!-- ─── CENTER PANEL ─── -->
+            <main class="center-panel" id="centerPanel">
+                <div class="step-label">
+                    <span class="highlight">1.</span> Paste GitHub URL
+                </div>
+
+                <!-- Submit Card -->
+                <div class="submit-card" id="submitCard">
+                    <div class="github-logo">🐙</div>
+                    <h2>Paste a GitHub Pull Request (Repository should be public)</h2>
+                    <p class="sub">We'll analyze the changes and start the review.</p>
+                    <div class="url-input-wrap">
+                        <input
+                        type="text"
+                        id="urlInput"
+                        placeholder="https://github.com/ameerhamzamalik19/Code_reviewer_testing/pull/1"
+                        autocomplete="url"
+                        spellcheck="false"
+                        />
+                        <button class="btn-submit-url" id="btnSubmitUrl" aria-label="Submit URL">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading state (hidden by default) -->
+                <div class="submit-card loading hidden" id="loadingCard">
+                    <div style="font-size:28px; margin-bottom:4px;">⏳</div>
+                    <h2 style="font-size:20px;">Analyzing repository…</h2>
+                    <div class="loader-steps" id="loaderSteps">
+                        <div class="loader-step active" data-step="0">
+                            <span class="spinner"></span> Fetching repository…
+                        </div>
+                        <div class="loader-step" data-step="1">
+                            <span class="spinner"></span> Analyzing files…
+                        </div>
+                        <div class="loader-step" data-step="2">
+                            <span class="spinner"></span> Running Ruff…
+                        </div>
+                        <div class="loader-step" data-step="3">
+                            <span class="spinner"></span> Running Mypy…
+                        </div>
+                        <div class="loader-step" data-step="4">
+                            <span class="spinner"></span> Running Bandit…
+                        </div>
+                        <div class="loader-step" data-step="5">
+                            <span class="spinner"></span> Generating review…
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Results (hidden by default) -->
+                <div class="review-results" id="reviewResults">
+                    <!-- populated by JS -->
+                     <div id="reportContainer"></div>
+                </div>
+
+                <!-- Examples -->
+                <div class="examples-section" id="examplesSection">
+                    <div class="examples-label">Examples</div>
+                    <div class="examples-chips">
+                        <button class="chip" data-url="https://github.com/ameerhamzamalik19/Code_reviewer_testing/pull/1">https://github.com/ameerhamzamalik19/Code_reviewer_testing/pull/1</button>
+                        <button class="chip" data-url="https://github.com/techwithtim/PythonAIAgentFromScratch/pull/7">https://github.com/techwithtim/PythonAIAgentFromScratch/pull/7</button>
+                        <button class="chip" data-url="https://github.com/facebook/react">facebook/react</button>
+                    </div>
+                </div>
+                <div class="note-bottom" id="noteBottom">
+                <span class="lock-icon">🔒</span>
+                <p>We only access publicly available data. No code is stored.</p>
+            </div>
+            </main>
+
+            <!-- ─── RIGHT PANEL ─── -->
+            <aside class="right-panel" id="rightPanel">
+                <div class="panel-header">
+                    <div class="label-with-badge">
+                        <span class="panel-header-title">
+                            <span class="icon">🤖</span> Repo Assistant
+                        </span>
+                        <span class="badge-status inactive" id="agentStatus">Waiting</span>
+                    </div>
+                </div>
+
+                <div class="chat-scroll" id="chatScroll">
+                    <!-- Agent Intro -->
+                    <div class="agent-intro" id="agentIntro">
+                        <span class="icon-big">🤖</span>
+                        <h4>PR Review Agent</h4>
+                        <p>I'll analyze the code and provide a detailed review with actionable feedback.</p>
+                    </div>
+
+                    <!-- Review Summary (hidden until review is done) -->
+                    <!-- <div class="review-summary hidden" id="reviewSummary">
+                        <div class="summary-item">
+                            <span class="num red" id="sumIssues">0</span>
+                            <span class="label">Issues</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="num orange" id="sumSuggestions">0</span>
+                            <span class="label">Suggestions</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="num blue" id="sumFiles">0</span>
+                            <span class="label">Files</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="num green" id="sumAdditions">+0</span>
+                            <span class="label">Additions</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="num red" id="sumDeletions">-0</span>
+                            <span class="label">Deletions</span>
+                        </div>
+                    </div> -->
+
+                    <!-- Tabs -->
+                    <!-- <div class="tabs hidden" id="tabsContainer">
+                        <button class="tab active" data-tab="issues">Issues <span class="count" id="tabIssuesCount">0</span></button>
+                        <button class="tab" data-tab="suggestions">Suggestions <span class="count" id="tabSuggestionsCount">0</span></button>
+                        <button class="tab" data-tab="files">Files <span class="count" id="tabFilesCount">0</span></button>
+                    </div> -->
+
+                    <!-- Issue List -->
+                    <!-- <div id="issueListContainer">
+                         populated by JS
+                    </div> -->
+
+                    <!-- Chat messages will be appended here -->
+                    <div id="chatMessages"></div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ═══ FOOTER INPUTS ═══ -->
+        <footer class="footer-inputs">
+            <div class="chat-input-wrap">
+                <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask about this review…"
+                disabled
+                />
+                <button class="btn-send-chat" id="btnSendChat" disabled aria-label="Send message">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                    </svg>
+                </button>
+            </div>
+            <div class="footer-status">
+                <span class="dot inactive" id="statusDot"></span>
+                <span id="statusText">Awaiting PR</span>
+            </div>
+            
+        </footer>
+    </div>
+
+    <script src="../js/cdns/axios.min.js"></script>
+     <script src="../js/endpoints.js"></script>
+     <script src="../js/api.js"></script>
+    <script src="test.js"></script>
+
+    <script>
+        // ───────────────────────────────────────────────────────────────
+        //  STATE
+        // ───────────────────────────────────────────────────────────────
+
+//         const state = {
+//             history: [],
+//             selectedHistoryId: null,
+//             reviewData: null, // { issues, suggestions, files, additions, deletions, summary }
+//             chatMessages: [],
+//             isReviewComplete: false,
+//             isLoading: false,
+//             currentTab: 'issues',
+//             nextId: 1,
+//         };
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  DOM REFS
+//         // ───────────────────────────────────────────────────────────────
+
+//         const $ = (sel) => document.querySelector(sel);
+//         const $$ = (sel) => document.querySelectorAll(sel);
+
+//         const historyList = $('#historyList');
+//         const btnNew = $('#btnNewHistory');
+//         const btnClear = $('#btnClearHistory');
+//         const urlInput = $('#urlInput');
+//         const btnSubmit = $('#btnSubmitUrl');
+//         const submitCard = $('#submitCard');
+//         const loadingCard = $('#loadingCard');
+//         const reviewResults = $('#reviewResults');
+//         const reportContainer = document.getElementById("reportContainer");
+//         const loaderSteps = $('#loaderSteps');
+//         const agentStatus = $('#agentStatus');
+//         const agentIntro = $('#agentIntro');
+//         // const reviewSummary = $('#reviewSummary');
+//         // const tabsContainer = $('#tabsContainer');
+//         // const tabIssuesCount = $('#tabIssuesCount');
+//         // const tabSuggestionsCount = $('#tabSuggestionsCount');
+//         // const tabFilesCount = $('#tabFilesCount');
+//         // const issueListContainer = $('#issueListContainer');
+//         const chatMessages = $('#chatMessages');
+//         const chatInput = $('#chatInput');
+//         const btnSendChat = $('#btnSendChat');
+//         const statusDot = $('#statusDot');
+//         const statusText = $('#statusText');
+//         // const sumIssues = $('#sumIssues');
+//         // const sumSuggestions = $('#sumSuggestions');
+//         // const sumFiles = $('#sumFiles');
+//         // const sumAdditions = $('#sumAdditions');
+//         // const sumDeletions = $('#sumDeletions');
+//         const centerPanel = $('#centerPanel');
+
+//         const examplesSection = $('#examplesSection');
+//         const noteBottom = $('#noteBottom');
+
+//         const chips = $$('.chip');
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  HELPERS
+//         // ───────────────────────────────────────────────────────────────
+
+//         function formatDate(ts) {
+//             const d = new Date(ts);
+//             return d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }) +
+//                 ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+//         }
+
+//         function renderReviewReport(data) {
+//     reportContainer.innerHTML = `
+//         <div class="report-card">
+
+//             <h2>Review Report</h2>
+
+//             <div class="report-summary">
+//                 <div><strong>Issues:</strong> ${data.issues.length}</div>
+//                 <div><strong>Suggestions:</strong> ${data.suggestions.length}</div>
+//                 <div><strong>Files:</strong> ${data.files.length}</div>
+//                 <div><strong>Additions:</strong> +${data.additions}</div>
+//                 <div><strong>Deletions:</strong> -${data.deletions}</div>
+//             </div>
+
+//             <h3>Issues Found</h3>
+
+//             ${data.issues.map(issue => `
+//                 <div class="issue-card">
+//                     <div class="top-row">
+//                         <span class="title">${issue.title}</span>
+//                         <span class="severity ${issue.severity}">
+//                             ${issue.severity}
+//                         </span>
+//                     </div>
+
+//                     <div class="file">${issue.file}</div>
+//                     <div class="desc">${issue.desc}</div>
+
+//                     <div class="code-snip">
+//                         ${issue.snippet}
+//                     </div>
+//                 </div>
+//             `).join("")}
+
+//             <h3>Suggestions</h3>
+
+//             <ul>
+//                 ${data.suggestions.map(s =>
+//                     `<li>${s}</li>`
+//                 ).join("")}
+//             </ul>
+
+//         </div>
+//     `;
+// }
+
+//         function generateId() { return state.nextId++; }
+
+//         function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  HISTORY
+//         // ───────────────────────────────────────────────────────────────
+
+//         function addHistoryItem(title, url) {
+//             const item = {
+//                 id: generateId(),
+//                 title: title || 'PR #' + (state.history.length + 1),
+//                 url: url || '',
+//                 timestamp: Date.now(),
+//             };
+//             state.history.unshift(item);
+//             renderHistory();
+//             return item;
+//         }
+
+//         function renderHistory() {
+//             if (state.history.length === 0) {
+//                 historyList.innerHTML = `
+//               <div style="padding: 24px 0; text-align: center; color: var(--text-muted); font-size: 14px;">
+//                 No reviews yet.<br />Paste a PR URL to get started.
+//               </div>
+//             `;
+//                 return;
+//             }
+//             historyList.innerHTML = state.history.map(item => `
+//             <div class="history-card ${state.selectedHistoryId === item.id ? 'selected' : ''}"
+//                  data-id="${item.id}">
+//               <div class="history-card-title">
+//                 <span>${item.title}</span>
+//                 <span class="pr-badge">PR</span>
+//               </div>
+//               <div class="history-card-meta">
+//                 <span>${formatDate(item.timestamp)}</span>
+//                 <span class="repo">${item.url ? new URL(item.url).hostname : ''}</span>
+//               </div>
+//             </div>
+//           `).join('');
+
+//             // click to select
+//             historyList.querySelectorAll('.history-card').forEach(el => {
+//                 el.addEventListener('click', () => {
+//                     const id = parseInt(el.dataset.id);
+//                     state.selectedHistoryId = id;
+//                     renderHistory();
+//                     // load that review (mock)
+//                     loadReviewById(id);
+//                 });
+//             });
+//         }
+
+//         function loadReviewById(id) {
+//             // In a real app, fetch from backend. We'll just show a mock.
+//             const item = state.history.find(h => h.id === id);
+//             if (item) {
+//                 // Pretend we load the review
+//                 const mockReview = generateMockReview(item.url);
+//                 displayReview(mockReview);
+//                 state.isReviewComplete = true;
+//                 enableChat();
+//             }
+//         }
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  MOCK DATA GENERATION
+//         // ───────────────────────────────────────────────────────────────
+
+//         function generateMockReview(url) {
+//             const issues = [
+//                 { severity: 'high', title: 'Potential null reference', file: 'src/services/auth.py:45',
+//                     desc: 'The variable `user` may be null when accessing `user.email`. Add a null check.',
+//                     snippet: 'email = user.email  # user could be None' },
+//                 { severity: 'medium', title: 'Unused import', file: 'src/utils/helpers.py:3',
+//                     desc: '`datetime` is imported but never used. Remove it to clean up.',
+//                     snippet: 'import datetime  # unused' },
+//                 { severity: 'low', title: 'Type annotation missing', file: 'src/models/user.py:12',
+//                     desc: 'Function `get_user` lacks return type annotation. Add `-> Optional[User]`.',
+//                     snippet: 'def get_user(id):  # missing return type' },
+//                 { severity: 'high', title: 'SQL injection risk', file: 'src/db/query.py:28',
+//                     desc: 'String interpolation in SQL query. Use parameterized queries.',
+//                     snippet: 'cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")' },
+//                 { severity: 'medium', title: 'Hardcoded secret', file: 'src/config.py:5',
+//                     desc: 'API key is hardcoded. Move to environment variables.',
+//                     snippet: 'API_KEY = "sk-1234567890abcdef"' },
+//             ];
+//             const suggestions = [
+//                 'Consider adding unit tests for auth module.',
+//                 'Refactor the query builder to use a fluent interface.',
+//                 'Add logging for all database operations.',
+//                 'Use dataclasses for configuration objects.',
+//             ];
+//             const files = [
+//                 'src/services/auth.py', 'src/utils/helpers.py', 'src/models/user.py',
+//                 'src/db/query.py', 'src/config.py', 'src/main.py', 'src/api/routes.py',
+//                 'src/services/repo.py'
+//             ];
+//             const additions = Math.floor(Math.random() * 600) + 80;
+//             const deletions = Math.floor(Math.random() * 300) + 20;
+
+//             // Pick a subset for display
+//             const shuffledIssues = [...issues].sort(() => Math.random() - 0.5);
+//             const shuffledSuggestions = [...suggestions].sort(() => Math.random() - 0.5);
+//             const shuffledFiles = [...files].sort(() => Math.random() - 0.5);
+
+//             return {
+//                 issues: shuffledIssues.slice(0, 3 + Math.floor(Math.random() * 3)),
+//                 suggestions: shuffledSuggestions.slice(0, 2 + Math.floor(Math.random() * 3)),
+//                 files: shuffledFiles.slice(0, 4 + Math.floor(Math.random() * 4)),
+//                 additions,
+//                 deletions,
+//                 summary: 'Review completed with ' + (3 + Math.floor(Math.random() * 3)) + ' issues found.',
+//             };
+//         }
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  DISPLAY REVIEW
+//         // ───────────────────────────────────────────────────────────────
+
+//         function displayReview(data) {
+//             state.reviewData = data;
+
+//             // Update summary
+//             // sumIssues.textContent = data.issues.length;
+//             // sumSuggestions.textContent = data.suggestions.length;
+//             // sumFiles.textContent = data.files.length;
+//             // sumAdditions.textContent = '+' + data.additions;
+//             // sumDeletions.textContent = '-' + data.deletions;
+
+//             // Update tabs counts
+//             // tabIssuesCount.textContent = data.issues.length;
+//             // tabSuggestionsCount.textContent = data.suggestions.length;
+//             // tabFilesCount.textContent = data.files.length;
+
+//             // Show summary & tabs
+//             // reviewSummary.classList.remove('hidden');
+//             // tabsContainer.classList.remove('hidden');
+
+//             // // Render current tab
+//             // renderTab(state.currentTab);
+//             renderReviewReport(data);
+
+//             // Update agent status
+//             agentStatus.textContent = 'Ready';
+//             agentStatus.classList.remove('inactive');
+
+//             // Hide intro
+//             agentIntro.style.display = 'none';
+
+//             // Show results
+//             // reviewResults.classList.add('visible');
+//             // submitCard.style.display = 'none';
+//             // loadingCard.classList.add('hidden');
+//             reviewResults.classList.add('visible');
+
+//             submitCard.style.display = 'none';
+//             loadingCard.classList.add('hidden');
+
+//             examplesSection.style.display = 'none';
+//             noteBottom.style.display = 'none';
+
+//             // Enable chat
+//             enableChat();
+
+//             addChatMessage(
+//                 "agent",
+//                 `✅ Review complete.
+
+//             Found:
+//             • ${data.issues.length} issues
+//             • ${data.suggestions.length} suggestions
+//             • ${data.files.length} changed files
+
+//             You can now ask me questions about this repository.`
+//             );
+
+//             // Update footer
+//             statusDot.className = 'dot';
+//             statusText.textContent = 'Ready to chat';
+//         }
+
+//         // function renderTab(tab) {
+//         //     // Update tab active state
+//         //     $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+//         //     state.currentTab = tab;
+
+//         //     const data = state.reviewData;
+//         //     if (!data) return;
+
+//         //     let items = [];
+//         //     let label = '';
+
+//         //     if (tab === 'issues') {
+//         //         items = data.issues;
+//         //         label = 'Issue';
+//         //     } else if (tab === 'suggestions') {
+//         //         items = data.suggestions.map(s => ({
+//         //             severity: 'low',
+//         //             title: s,
+//         //             file: '',
+//         //             desc: s,
+//         //             snippet: '',
+//         //             isSuggestion: true,
+//         //         }));
+//         //         label = 'Suggestion';
+//         //     } else if (tab === 'files') {
+//         //         items = data.files.map(f => ({
+//         //             severity: 'low',
+//         //             title: f,
+//         //             file: f,
+//         //             desc: 'File changed in this PR',
+//         //             snippet: '',
+//         //             isFile: true,
+//         //         }));
+//         //         label = 'File';
+//         //     }
+
+//         //     if (items.length === 0) {
+//         //         issueListContainer.innerHTML = `
+//         //       <div style="padding: 24px 0; text-align: center; color: var(--text-muted); font-size: 14px;">
+//         //         No ${tab} found.
+//         //       </div>
+//         //     `;
+//         //         return;
+//         //     }
+
+//         //     issueListContainer.innerHTML = `
+//         //     <div class="issue-list">
+//         //       ${items.map((item, idx) => `
+//         //         <div class="issue-card">
+//         //           <div class="top-row">
+//         //             <span class="title">${item.title}</span>
+//         //             ${item.severity && !item.isSuggestion && !item.isFile ? `<span class="severity ${item.severity}">${item.severity}</span>` : ''}
+//         //             ${item.isSuggestion ? `<span class="severity low">💡 Suggestion</span>` : ''}
+//         //             ${item.isFile ? `<span class="severity low">📄 File</span>` : ''}
+//         //           </div>
+//         //           ${item.file ? `<div class="file">${item.file}</div>` : ''}
+//         //           ${item.desc ? `<div class="desc">${item.desc}</div>` : ''}
+//         //           ${item.snippet ? `<div class="code-snip">${item.snippet}</div>` : ''}
+//         //           <button class="btn-view" data-idx="${idx}" data-tab="${tab}">View Details →</button>
+//         //         </div>
+//         //       `).join('')}
+//         //     </div>
+//         //   `;
+
+//         //     // Attach view button events
+//         //     issueListContainer.querySelectorAll('.btn-view').forEach(btn => {
+//         //         btn.addEventListener('click', () => {
+//         //             const idx = parseInt(btn.dataset.idx);
+//         //             const tabName = btn.dataset.tab;
+//         //             const item = items[idx];
+//         //             if (item) {
+//         //                 // Show a quick "detail" in chat
+//         //                 addChatMessage('agent', `📌 **${item.title}**\n${item.desc || ''}\n${item.file ? 'File: ' + item.file : ''}`);
+//         //             }
+//         //         });
+//         //     });
+//         // }
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  CHAT
+//         // ───────────────────────────────────────────────────────────────
+
+//         function enableChat() {
+//             chatInput.disabled = false;
+//             btnSendChat.disabled = false;
+//             statusDot.className = 'dot';
+//             statusText.textContent = 'Ready to chat';
+//             chatInput.placeholder = 'Ask about this review…';
+//         }
+
+//         function addChatMessage(role, text) {
+//             const div = document.createElement('div');
+//             div.className = `chat-message ${role}`;
+//             const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+//             div.innerHTML = `
+//             <div>${text.replace(/\n/g, '<br />')}</div>
+//             <div class="msg-meta">${role === 'user' ? 'You' : 'Agent'} · ${time}</div>
+//           `;
+//             chatMessages.appendChild(div);
+//             chatMessages.scrollTop = chatMessages.scrollHeight;
+//             state.chatMessages.push({ role, text, timestamp: Date.now() });
+//         }
+
+//         function handleChatSend() {
+//             const text = chatInput.value.trim();
+//             if (!text || !state.isReviewComplete) return;
+//             addChatMessage('user', text);
+//             chatInput.value = '';
+
+//             // Simulate agent response
+//             setTimeout(() => {
+//                 const responses = [
+//                     "Great question! Based on the review, I'd suggest checking the null reference in `auth.py` first. Add a guard clause: `if user is None: return None`.",
+//                     "Looking at the SQL injection risk — you should use parameterized queries. Here's an example: `cursor.execute('SELECT * FROM users WHERE id = ?', (user_id,))`.",
+//                     "The hardcoded API key should be moved to a `.env` file. Use `python-dotenv` to load it at runtime.",
+//                     "I see you have a suggestion about unit tests — I'd recommend using `pytest` with fixtures for the auth module. Would you like me to elaborate?",
+//                     "The unused import can be safely removed. This will keep your code clean and reduce noise.",
+//                     "For the type annotation, add `from typing import Optional` and use `-> Optional[User]` as the return type.",
+//                 ];
+//                 const reply = randomItem(responses);
+//                 addChatMessage('agent', reply);
+//             }, 600 + Math.random() * 800);
+//         }
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  LOADING SEQUENCE
+//         // ───────────────────────────────────────────────────────────────
+
+//         function runLoadingSequence(url) {
+//             state.isLoading = true;
+//             submitCard.classList.add('hidden');
+//             loadingCard.classList.remove('hidden');
+//             reviewResults.classList.remove('visible');
+
+//             const steps = loaderSteps.querySelectorAll('.loader-step');
+//             let current = 0;
+
+//             function advance() {
+//                 if (current >= steps.length) {
+//                     // Done
+//                     state.isLoading = false;
+//                     loadingCard.classList.add('hidden');
+//                     const mockData = generateMockReview(url);
+//                     displayReview(mockData);
+//                     state.isReviewComplete = true;
+//                     // Add a history item
+//                     const title = 'PR #' + (state.history.length + 1) + ' · ' + new URL(url).pathname.split('/').pop();
+//                     addHistoryItem(title, url);
+//                     state.selectedHistoryId = state.history[0]?.id || null;
+//                     renderHistory();
+//                     // Agent intro
+//                     agentIntro.style.display = 'none';
+//                     // Add a welcome message
+//                     // setTimeout(() => {
+//                     //     addChatMessage('agent',
+//                     //         '✅ Review complete! I found **' + mockData.issues.length +
+//                     //         ' issues** and **' + mockData.suggestions.length +
+//                     //         ' suggestions**. Ask me anything about the code!'
+//                     //     );
+//                     // }, 300);
+//                     return;
+//                 }
+
+//                 const step = steps[current];
+//                 step.classList.add('done');
+//                 step.classList.remove('active');
+//                 const next = steps[current + 1];
+//                 if (next) {
+//                     next.classList.add('active');
+//                 }
+//                 current++;
+//                 setTimeout(advance, 600 + Math.random() * 700);
+//             }
+
+//             // Start
+//             steps.forEach((s, i) => {
+//                 s.classList.remove('done', 'active');
+//                 if (i === 0) s.classList.add('active');
+//             });
+//             setTimeout(advance, 400);
+//         }
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  URL SUBMISSION
+//         // ───────────────────────────────────────────────────────────────
+
+//         function submitURL(url) {
+//             if (!url || !url.trim()) return;
+//             const trimmed = url.trim();
+//             // Simple validation
+//             try {
+//                 new URL(trimmed);
+//             } catch (_) {
+//                 alert('Please enter a valid URL.');
+//                 return;
+//             }
+//             // Reset
+//             state.isReviewComplete = false;
+//             chatMessages.innerHTML = '';
+//             agentIntro.style.display = 'flex';
+//             // reviewSummary.classList.add('hidden');
+//             // tabsContainer.classList.add('hidden');
+//             // issueListContainer.innerHTML = '';
+//             chatInput.disabled = true;
+//             btnSendChat.disabled = true;
+//             statusDot.className = 'dot inactive';
+//             statusText.textContent = 'Analyzing…';
+//             agentStatus.textContent = 'Analyzing';
+//             agentStatus.classList.add('inactive');
+
+//             runLoadingSequence(trimmed);
+//         }
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  EVENT BINDING
+//         // ───────────────────────────────────────────────────────────────
+
+//         // Submit
+//         btnSubmit.addEventListener('click', () => submitURL(urlInput.value));
+//         urlInput.addEventListener('keydown', (e) => {
+//             if (e.key === 'Enter') submitURL(urlInput.value);
+//         });
+
+//         // Example chips
+//         chips.forEach(chip => {
+//             chip.addEventListener('click', () => {
+//                 const url = chip.dataset.url;
+//                 urlInput.value = url;
+//                 submitURL(url);
+//             });
+//         });
+
+//         // New history
+//         btnNew.addEventListener('click', () => {
+//             // Reset to fresh state
+//             state.isReviewComplete = false;
+//             state.reviewData = null;
+//             reviewResults.classList.remove('visible');
+//             submitCard.style.display = 'flex';
+//             loadingCard.classList.add('hidden');
+//             // reviewSummary.classList.add('hidden');
+//             // tabsContainer.classList.add('hidden');
+//             // issueListContainer.innerHTML = '';
+//             chatMessages.innerHTML = '';
+//             agentIntro.style.display = 'flex';
+//             chatInput.disabled = true;
+//             btnSendChat.disabled = true;
+//             statusDot.className = 'dot inactive';
+//             statusText.textContent = 'Awaiting PR';
+//             agentStatus.textContent = 'Waiting';
+//             agentStatus.classList.add('inactive');
+//             urlInput.value = '';
+//             examplesSection.style.display = 'block';
+//             noteBottom.style.display = 'flex';
+//             urlInput.focus();
+//             state.selectedHistoryId = null;
+//             renderHistory();
+//         });
+
+//         // Clear history
+//         btnClear.addEventListener('click', () => {
+//             if (state.history.length === 0) return;
+//             if (confirm('Clear all history?')) {
+//                 state.history = [];
+//                 state.selectedHistoryId = null;
+//                 renderHistory();
+//             }
+//         });
+
+//         // Tabs
+//         // tabsContainer.addEventListener('click', (e) => {
+//         //     const tab = e.target.closest('.tab');
+//         //     if (tab) {
+//         //         const name = tab.dataset.tab;
+//         //         if (name && state.reviewData) {
+//         //             renderTab(name);
+//         //         }
+//         //     }
+//         // });
+
+//         // Chat send
+//         btnSendChat.addEventListener('click', handleChatSend);
+//         chatInput.addEventListener('keydown', (e) => {
+//             if (e.key === 'Enter') {
+//                 e.preventDefault();
+//                 handleChatSend();
+//             }
+//         });
+
+//         // ───────────────────────────────────────────────────────────────
+//         //  INIT
+//         // ───────────────────────────────────────────────────────────────
+
+//         // Seed with a couple history items
+//         addHistoryItem('PR #7 · auth-refactor', 'https://github.com/owner/repo/pull/7');
+//         addHistoryItem('PR #6 · api-optimization', 'https://github.com/owner/repo/pull/6');
+//         state.selectedHistoryId = state.history[0]?.id || null;
+//         renderHistory();
+
+//         // Pre-fill with an example
+//         urlInput.value = 'https://github.com/microsoft/vscode/pull/187199';
+
+//         // Small auto-submit on load? No, let user click.
+
+//         console.log('🚀 PR Review & Repo Chat ready!');
+    </script>
+
+    
+
+</body>
+</html>

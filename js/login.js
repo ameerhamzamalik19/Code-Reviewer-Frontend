@@ -65,8 +65,9 @@
           console.log('Login successful:', logged_in);
 
           window.localStorage.setItem('access_token', logged_in.access_token);
+          window.localStorage.setItem('refresh_token', logged_in.refresh_token);
 
-          // window.location.href = 'index.html';
+          window.location.href = 'index.html';
 
         }catch(err){
           const errMsg = `<strong>Error:</strong><br>❌ ${escapeHtml(err.message || 'Request failed.')}`;
